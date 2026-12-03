@@ -470,15 +470,15 @@
     </div>
 
     <div class="games">
-        <div class="game-card" data-name="reroute" onclick="launchGame('http://localhost/L1/?v='+Date.now()+'&user='+encodeURIComponent(localStorage.getItem('username')||''))">
+        <div class="game-card" data-name="reroute" onclick="launchGame('reroute')">
             <img class="game-img" src="fot.png">
         </div>
 
-        <div class="game-card" data-name="snake" onclick="launchGame('file:///C:/Users/D%27arc/OneDrive/Desktop/VSCODE/snake.html')">
+        <div class="game-card" data-name="snake" onclick="launchGame('snake')">
             <img class="game-img" src="snk.png">
         </div>
 
-        <div class="game-card" data-name="tetris" onclick="launchGame('file:///C:/Users/D%27arc/OneDrive/Desktop/VSCODE/tetris.html')">
+        <div class="game-card" data-name="tetris" onclick="launchGame('tetris')">
             <img class="game-img" src="tetris.png">
         </div>
     </div>
@@ -528,7 +528,7 @@
         <div class="popup-msg">You need an account to play. Log in or sign up to continue.</div>
         <div class="popup-actions">
             <button class="popup-btn" onclick="window.location.href='web2.html'">Login</button>
-            <button class="popup-btn secondary" onclick="document.getElementById('loginPopup').classList.remove('show')">Cancel</button>
+            <button class="popup-btn secondary" onclick="sessionStorage.removeItem('pendingGame'); document.getElementById('loginPopup').classList.remove('show')">Cancel</button>
         </div>
     </div>
 </div>
@@ -606,12 +606,22 @@ function undoFormTransmission() {
     }
 }
 
-function launchGame(url) {
+function gameUrl(gameKey) {
+    var targets = {
+        reroute: 'L1/?v=' + Date.now() + '&user=' + encodeURIComponent(localStorage.getItem('username') || ''),
+        snake: 'snake.html',
+        tetris: 'tetris.html'
+    };
+    return targets[gameKey] || 'web.html';
+}
+
+function launchGame(gameKey) {
     if (!localStorage.getItem('username')) {
+        sessionStorage.setItem('pendingGame', gameKey);
         document.getElementById('loginPopup').classList.add('show');
         return;
     }
-    window.location.href = url;
+    window.location.href = gameUrl(gameKey);
 }
 
 function search() {
@@ -625,7 +635,8 @@ function search() {
 
 function logout() {
     localStorage.removeItem('username');
-    window.location.reload();
+    sessionStorage.removeItem('pendingGame');
+    window.location.href = 'logout.php';
 }
 
 function renderNav() {

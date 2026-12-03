@@ -274,16 +274,22 @@
             return;
         }
 
-        var users = JSON.parse(localStorage.getItem('users') || '[]');
-
-        if (users.find(function(u) { return u.email === email; })) {
-            showPopup('X', 'Already Exists', 'An account with that email already exists.');
-            return;
-        }
-
-        users.push({ username: username, email: email, password: password });
-        localStorage.setItem('users', JSON.stringify(users));
-        showPopup('✓', 'Account Created!', 'You can now log in.', 'web2.html');
+        fetch('signup.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: username, email: email, password: password })
+        })
+        .then(function(response) { return response.json(); })
+        .then(function(result) {
+            if (!result.success) {
+                showPopup('X', 'Sign Up Failed', result.message || 'Could not create account.');
+                return;
+            }
+            showPopup('✓', 'Account Created!', 'You can now log in.', 'web2.html');
+        })
+        .catch(function() {
+            showPopup('X', 'Sign Up Failed', 'Could not connect to the server. Please try again.');
+        });
     });
 </script>
 

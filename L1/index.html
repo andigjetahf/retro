@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        <meta name="viewport" content="user-scalable=no">
+        <link rel="icon" href="icon/icon.png" type="image/png">
+        <link rel="apple-touch-icon" href="icon/icon.png">
+        <link rel="stylesheet" type="text/css" href="css/game.css">
+        <title></title>
+    </head>
+    <body style="background-color: black">
+        <script>
+            // Create the audio context in the browser's initial user gesture,
+            // so RPG Maker can reuse it after async game boot completes.
+            window.__gameAudioContext = null;
+            const unlockGameAudio = () => {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                const engineContext = window.WebAudio && window.WebAudio._context;
+                const context = window.__gameAudioContext || engineContext || new AudioContextClass();
+                window.__gameAudioContext = context;
+                if (context.state === 'suspended') context.resume().catch(() => {});
+                document.removeEventListener('pointerdown', unlockGameAudio, true);
+                document.removeEventListener('keydown', unlockGameAudio, true);
+                document.removeEventListener('touchend', unlockGameAudio, true);
+            };
+            document.addEventListener('pointerdown', unlockGameAudio, true);
+            document.addEventListener('keydown', unlockGameAudio, true);
+            document.addEventListener('touchend', unlockGameAudio, true);
+        </script>
+        <script type="text/javascript" src="js/main.js"></script>
+    </body>
+</html>
