@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem \"C:/xampp/htdocs/L1/\" -Recurse)",
+      "Bash(Sort-Object LastWriteTime -Descending)",
+      "Bash(Select-Object LastWriteTime, FullName)",
+      "Bash(ls \"C:\\\\Users\\\\D'arc\\\\AppData\\\\Roaming\\\\Claude\\\\local-agent-mode-sessions\\\\skills-plugin\\\\926ccf51-6100-4b8a-a7ea-56b96b90195a\\\\738b1ca3-f94b-4a88-84db-87f05faa8920\\\\skills\\\\pptx\\\\scripts\\\\office\\\\\" 2>&1)",
+      "PowerShell(python $soffice --headless --convert-to pdf $pptx 2>&1)",
+      "PowerShell($soffice = \"C:\\\\Users\\\\D'arc\\\\AppData\\\\Roaming\\\\Claude\\\\local-agent-mode-sessions\\\\skills-plugin\\\\926ccf51-6100-4b8a-a7ea-56b96b90195a\\\\738b1ca3-f94b-4a88-84db-87f05faa8920\\\\skills\\\\pptx\\\\scripts\\\\office\\\\soffice.py\")",
+      "PowerShell($pptx = \"C:\\\\Users\\\\D'arc\\\\OneDrive\\\\Desktop\\\\VSCODE\\\\REROUTE_Presentation.pptx\")",
+      "Bash(node \"C:\\\\Users\\\\D'arc\\\\OneDrive\\\\Desktop\\\\VSCODE\\\\reroute_pptx.js\")"
+    ]
+  }
+}

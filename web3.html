@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sign Up</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Courier New", monospace;
+            background: #0b0f1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #b8fff3;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, #0b0f1a, #111a33);
+            animation: moveBG 12s linear infinite;
+            opacity: 0.4;
+            z-index: -1;
+        }
+
+        @keyframes moveBG {
+            0%   { transform: translate(0, 0); }
+            100% { transform: translate(-20%, -20%); }
+        }
+
+        .box {
+            background: #05070f;
+            padding: 40px;
+            border-radius: 15px;
+            width: 340px;
+            border: 1px solid rgba(184,255,243,0.2);
+        }
+
+        h2 {
+            margin: 0 0 20px 0;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(184,255,243,0.3);
+            background: #0b0f1a;
+            color: #b8fff3;
+            font-family: "Courier New", monospace;
+            font-size: 14px;
+            display: block;
+        }
+
+        input::placeholder {
+            color: #556;
+        }
+
+        .pw-wrapper {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .pw-wrapper input {
+            margin-bottom: 0;
+            padding-right: 44px;
+        }
+
+        .pw-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: rgba(184,255,243,0.5);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 0;
+            width: auto;
+            display: flex;
+            align-items: center;
+        }
+
+        .pw-toggle:hover {
+            color: #b8fff3;
+            background: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            background: rgba(184,255,243,0.3);
+            color: #b8fff3;
+            font-family: "Courier New", monospace;
+            font-size: 14px;
+            cursor: pointer;
+            display: block;
+        }
+
+        button:hover {
+            background: rgba(184,255,243,0.5);
+        }
+
+        .link {
+            margin-top: 12px;
+            text-align: center;
+            cursor: pointer;
+            color: #888;
+            font-size: 13px;
+        }
+
+        .link:hover {
+            color: #b8fff3;
+        }
+
+        /* Popup overlay */
+        .popup-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .popup-overlay.show {
+            display: flex;
+        }
+
+        .popup {
+            background: #05070f;
+            border: 1px solid rgba(184,255,243,0.3);
+            border-radius: 15px;
+            padding: 36px 40px;
+            width: 300px;
+            text-align: center;
+            animation: popIn 0.2s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.85); opacity: 0; }
+            to   { transform: scale(1);    opacity: 1; }
+        }
+
+        .popup-icon {
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+
+        .popup-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #b8fff3;
+        }
+
+        .popup-msg {
+            font-size: 13px;
+            color: #7ec8bb;
+            margin-bottom: 24px;
+        }
+
+        .popup-btn {
+            padding: 10px 28px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(184,255,243,0.3);
+            color: #b8fff3;
+            font-family: "Courier New", monospace;
+            font-size: 13px;
+            cursor: pointer;
+            width: auto;
+            display: inline-block;
+        }
+
+        .popup-btn:hover {
+            background: rgba(184,255,243,0.5);
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>SIGN UP</h2>
+
+    <input type="text"  id="username" placeholder="Username">
+    <input type="email" id="email"    placeholder="Email">
+
+    <div class="pw-wrapper">
+        <input type="password" id="password" placeholder="Password">
+        <button class="pw-toggle" id="pwToggle" tabindex="-1">&#128065;</button>
+    </div>
+
+    <button id="signupBtn">Create Account</button>
+
+    <div class="link" onclick="window.location.href='web2.html'">Already have an account?</div>
+    <div class="link" onclick="window.location.href='web.html'">Back</div>
+</div>
+
+<!-- Custom popup -->
+<div class="popup-overlay" id="popupOverlay">
+    <div class="popup">
+        <div class="popup-icon" id="popupIcon"></div>
+        <div class="popup-title" id="popupTitle"></div>
+        <div class="popup-msg"   id="popupMsg"></div>
+        <button class="popup-btn" id="popupBtn">OK</button>
+    </div>
+</div>
+
+<script>
+    var pendingRedirect = null;
+
+    function showPopup(icon, title, msg, redirect) {
+        document.getElementById('popupIcon').textContent  = icon;
+        document.getElementById('popupTitle').textContent = title;
+        document.getElementById('popupMsg').textContent   = msg;
+        document.getElementById('popupOverlay').classList.add('show');
+        pendingRedirect = redirect || null;
+    }
+
+    document.getElementById('popupBtn').addEventListener('click', function () {
+        document.getElementById('popupOverlay').classList.remove('show');
+        if (pendingRedirect) {
+            window.location.href = pendingRedirect;
+        }
+    });
+
+    // Password toggle
+    document.getElementById('pwToggle').addEventListener('click', function () {
+        var pw = document.getElementById('password');
+        var visible = pw.type === 'text';
+        pw.type = visible ? 'password' : 'text';
+        this.textContent = visible ? '\u{1F441}' : '\u{1F576}';
+    });
+
+    var FAKE_DOMAINS = [
+        'test.com','fake.com','example.com','mailinator.com','guerrillamail.com',
+        'tempmail.com','throwaway.email','yopmail.com','fakeinbox.com','trashmail.com',
+        'sharklasers.com','guerrillamailblock.com','spam4.me','dispostable.com',
+        'maildrop.cc','asd.com','asdf.com','qwerty.com','abc.com','aaaa.com','zxcv.com'
+    ];
+
+    function isEmailValid(email) {
+        var regex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+        if (!regex.test(email)) return false;
+        var domain = email.split('@')[1].toLowerCase();
+        if (FAKE_DOMAINS.indexOf(domain) !== -1) return false;
+        return true;
+    }
+
+    document.getElementById('signupBtn').addEventListener('click', function () {
+        var username = document.getElementById('username').value.trim();
+        var email    = document.getElementById('email').value.trim();
+        var password = document.getElementById('password').value;
+
+        if (!username || !email || !password) {
+            showPopup('!', 'Missing Fields', 'Please fill in all fields.');
+            return;
+        }
+
+        if (!isEmailValid(email)) {
+            showPopup('X', 'Invalid Email', 'Please enter a valid email address.');
+            return;
+        }
+
+        var users = JSON.parse(localStorage.getItem('users') || '[]');
+
+        if (users.find(function(u) { return u.email === email; })) {
+            showPopup('X', 'Already Exists', 'An account with that email already exists.');
+            return;
+        }
+
+        users.push({ username: username, email: email, password: password });
+        localStorage.setItem('users', JSON.stringify(users));
+        showPopup('✓', 'Account Created!', 'You can now log in.', 'web2.html');
+    });
+</script>
+
+</body>
+</html>

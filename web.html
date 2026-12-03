@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WEB GAME</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Courier New", monospace;
+            background-color: #0b0f1a;
+            overflow-x: hidden;
+            color: #b8fff3;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 25px;
+            background: #05070f;
+            border-bottom: 2px solid rgba(184,255,243,0.2);
+            position: relative;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        /* ===== SEARCH ===== */
+        .search-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .search-wrapper {
+            position: relative;
+            width: 500px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px 50px 12px 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(184,255,243,0.3);
+            background: #0b0f1a;
+            color: #b8fff3;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: rgba(184,255,243,0.7);
+        }
+
+        .search-icon:hover {
+            color: #ffffff;
+        }
+
+        /* ===== BUTTONS ===== */
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background: #0b0f1a;
+            border: 1px solid rgba(184,255,243,0.4);
+            padding: 10px 16px;
+            border-radius: 14px;
+            color: #b8fff3;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: "Courier New", monospace;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background: rgba(184,255,243,0.1);
+        }
+
+        /* ===== USER MENU ===== */
+        .user-menu {
+            position: relative;
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #0b0f1a;
+            border: 1px solid rgba(184,255,243,0.4);
+            padding: 10px 16px;
+            border-radius: 14px;
+            color: #b8fff3;
+            cursor: pointer;
+            font-family: "Courier New", monospace;
+            font-size: 14px;
+            transition: 0.2s;
+            user-select: none;
+        }
+
+        .user-chip:hover {
+            background: rgba(184,255,243,0.1);
+        }
+
+        .user-chip .arrow {
+            font-size: 10px;
+            opacity: 0.6;
+        }
+
+        .user-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: #05070f;
+            border: 1px solid rgba(184,255,243,0.2);
+            border-radius: 12px;
+            overflow: hidden;
+            min-width: 140px;
+            z-index: 999;
+        }
+
+        .user-dropdown.open {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 12px 18px;
+            cursor: pointer;
+            color: #b8fff3;
+            font-size: 13px;
+            transition: 0.15s;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(184,255,243,0.1);
+        }
+
+        .dropdown-item.logout {
+            color: #ff7eb3;
+            border-top: 1px solid rgba(184,255,243,0.1);
+        }
+
+        /* ===== BACKGROUND ===== */
+        .background {
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .background::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, #0b0f1a, #111a33, #0b0f1a);
+            animation: moveBG 12s linear infinite;
+            opacity: 0.4;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        @keyframes moveBG {
+            0% { transform: translate(0,0); }
+            100% { transform: translate(-20%, -20%); }
+        }
+
+        /* ===== GAMES ===== */
+        .games {
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 50px;
+            padding: 70px 40px;
+            z-index: 1;
+        }
+
+        .game-card {
+            width: 220px;
+            height: 300px;
+            border-radius: 14px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 1px solid rgba(184,255,243,0.2);
+            transition: 0.25s;
+            background: #05070f;
+        }
+
+        .game-card:hover {
+            transform: scale(1.08);
+        }
+
+        .game-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+            display: block;
+            background: #05070f;
+        }
+
+        /* ===== NATIVE WEB CONTENT SECTIONS ===== */
+        .content-container {
+            max-width: 650px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            border-left: 4px solid #b8fff3;
+            padding-left: 10px;
+            letter-spacing: 1px;
+        }
+
+        .content-card {
+            background: #05070f;
+            border: 1px solid rgba(184,255,243,0.2);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .content-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #7ec8bb;
+            margin: 0 0 15px 0;
+        }
+
+        .content-text:last-child {
+            margin-bottom: 0;
+        }
+
+        /* ===== FORM SETUP ===== */
+        .native-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            background: #0b0f1a;
+            border: 1px solid rgba(184,255,243,0.2);
+            border-radius: 8px;
+            color: #b8fff3;
+            font-family: "Courier New", monospace;
+            font-size: 13px;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: #b8fff3;
+        }
+
+        textarea.form-input {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .submit-btn {
+            background: rgba(184,255,243,0.15);
+            border: 1px solid rgba(184,255,243,0.4);
+            color: #b8fff3;
+            padding: 12px 24px;
+            font-family: "Courier New", monospace;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: rgba(184,255,243,0.3);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .undo-btn {
+            background: rgba(255, 126, 179, 0.1);
+            border: 1px solid rgba(255, 126, 179, 0.4);
+            color: #ff7eb3;
+            padding: 12px 24px;
+            font-family: "Courier New", monospace;
+            font-size: 13px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: 0.2s;
+            display: none;
+        }
+
+        .undo-btn:hover {
+            background: rgba(255, 126, 179, 0.25);
+        }
+
+        /* ===== STATUS MESSAGE ===== */
+        .form-status {
+            display: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .form-status.success {
+            display: block;
+            background: rgba(184,255,243,0.1);
+            border: 1px solid rgba(184,255,243,0.4);
+            color: #b8fff3;
+        }
+
+        .form-status.error {
+            display: block;
+            background: rgba(255, 126, 179, 0.1);
+            border: 1px solid rgba(255, 126, 179, 0.4);
+            color: #ff7eb3;
+        }
+
+        /* ===== LOGIN POPUP ===== */
+        .popup-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .popup-overlay.show {
+            display: flex;
+        }
+
+        .popup {
+            background: #05070f;
+            border: 1px solid rgba(184,255,243,0.3);
+            border-radius: 15px;
+            padding: 36px 40px;
+            width: 300px;
+            text-align: center;
+            animation: popIn 0.2s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.85); opacity: 0; }
+            to   { transform: scale(1);    opacity: 1; }
+        }
+
+        .popup-icon  { font-size: 36px; margin-bottom: 12px; }
+        .popup-title { font-size: 18px; font-weight: bold; margin-bottom: 8px; color: #b8fff3; }
+        .popup-msg   { font-size: 13px; color: #7ec8bb; margin-bottom: 24px; }
+
+        .popup-actions { display: flex; gap: 10px; justify-content: center; }
+
+        .popup-btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(184,255,243,0.3);
+            color: #b8fff3;
+            font-family: "Courier New", monospace;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .popup-btn:hover { background: rgba(184,255,243,0.5); }
+        .popup-btn.secondary { background: rgba(184,255,243,0.1); }
+
+        /* ===== FLOATING ===== */
+        .floating-objects {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .float-item {
+            position: absolute;
+            bottom: -100px;
+            animation: floatUp linear infinite;
+        }
+
+        .spin {
+            font-size: 55px;
+            color: rgba(184,255,243,0.15);
+            animation: spin 6s linear infinite;
+        }
+
+        .float-item:nth-child(1) { left: 10%; animation-duration: 12s; }
+        .float-item:nth-child(2) { left: 25%; animation-duration: 15s; }
+        .float-item:nth-child(3) { left: 45%; animation-duration: 13s; }
+        .float-item:nth-child(4) { left: 70%; animation-duration: 17s; }
+        .float-item:nth-child(5) { left: 85%; animation-duration: 11s; }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(-110vh); opacity: 0; }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <div class="logo">REROUTE</div>
+
+    <div class="search-container">
+        <div class="search-wrapper">
+            <input class="search-box" type="text" placeholder="Search games..." onkeyup="search()">
+            <div class="search-icon" onclick="search()">
+                <i class="fas fa-search"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-buttons" id="navButtons"></div>
+</div>
+
+<div class="background">
+
+    <div class="floating-objects">
+        <div class="float-item"><i class="fas fa-gamepad spin"></i></div>
+        <div class="float-item"><i class="fas fa-gamepad spin"></i></div>
+        <div class="float-item"><i class="fas fa-gamepad spin"></i></div>
+        <div class="float-item"><i class="fas fa-gamepad spin"></i></div>
+        <div class="float-item"><i class="fas fa-gamepad spin"></i></div>
+    </div>
+
+    <div class="games">
+        <div class="game-card" data-name="reroute" onclick="launchGame('http://localhost/L1/?v='+Date.now()+'&user='+encodeURIComponent(localStorage.getItem('username')||''))">
+            <img class="game-img" src="fot.png">
+        </div>
+
+        <div class="game-card" data-name="snake" onclick="launchGame('file:///C:/Users/D%27arc/OneDrive/Desktop/VSCODE/snake.html')">
+            <img class="game-img" src="snk.png">
+        </div>
+
+        <div class="game-card" data-name="tetris" onclick="launchGame('file:///C:/Users/D%27arc/OneDrive/Desktop/VSCODE/tetris.html')">
+            <img class="game-img" src="tetris.png">
+        </div>
+    </div>
+
+    <div class="content-container">
+        <div class="section-title">About Us</div>
+        <div class="content-card">
+            <p class="content-text">
+                REROUTE is an optimized layout portal structured for instantaneous retro web games. We bypass modern system overhead completely to deliver crisp, direct terminal modules.
+            </p>
+        </div>
+    </div>
+
+    <div class="content-container" style="padding-bottom: 80px;">
+        <div class="section-title">Contact Form</div>
+        <div class="content-card">
+            <!--
+                SETUP INSTRUCTIONS:
+                1. Go to https://formspree.io and sign up for free
+                2. Create a new form pointed at danielcaushi07@gmail.com
+                3. Copy your form ID (looks like: xpwzabcd)
+                4. Replace YOUR_FORM_ID below with that ID
+            -->
+            <form class="native-form" id="contactForm" action="https://formspree.io/f/mojbrkrn" method="POST">
+                <input class="form-input" type="text" name="name" id="nativeName" placeholder="Your Name" required>
+                <input class="form-input" type="email" name="email" id="nativeEmail" placeholder="Comms Address (Email)" required>
+                <textarea class="form-input" name="message" id="nativeMsg" placeholder="Write your message transmission here..." required></textarea>
+                <div id="formStatus" class="form-status"></div>
+                <div class="form-actions">
+                    <button class="submit-btn" type="submit" id="submitBtn">
+                        <i class="fas fa-paper-plane" style="margin-right:6px;"></i>Send Message
+                    </button>
+                    <button class="undo-btn" type="button" id="nativeUndoBtn" onclick="undoFormTransmission()">
+                        <i class="fas fa-rotate-left" style="margin-right:6px;"></i>Undo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<div class="popup-overlay" id="loginPopup">
+    <div class="popup">
+        <div class="popup-icon">🔒</div>
+        <div class="popup-title">Login Required</div>
+        <div class="popup-msg">You need an account to play. Log in or sign up to continue.</div>
+        <div class="popup-actions">
+            <button class="popup-btn" onclick="window.location.href='web2.html'">Login</button>
+            <button class="popup-btn secondary" onclick="document.getElementById('loginPopup').classList.remove('show')">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+var submissionBackup = null;
+
+document.getElementById('contactForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    var name     = document.getElementById('nativeName').value.trim();
+    var email    = document.getElementById('nativeEmail').value.trim();
+    var message  = document.getElementById('nativeMsg').value.trim();
+    var statusEl = document.getElementById('formStatus');
+    var submitBtn = document.getElementById('submitBtn');
+
+    if (!name || !email || !message) {
+        statusEl.className = 'form-status error';
+        statusEl.textContent = '✗ Please fill in all fields.';
+        return;
+    }
+
+    // Save backup for undo
+    submissionBackup = { name: name, email: email, message: message };
+
+    // Disable button while sending
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right:6px;"></i>Sending...';
+
+    fetch(e.target.action, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: new FormData(e.target)
+    })
+    .then(function(res) {
+        if (res.ok) {
+            statusEl.className = 'form-status success';
+            statusEl.textContent = '✓ Message sent successfully! We\'ll be in touch.';
+            document.getElementById('contactForm').reset();
+            document.getElementById('nativeUndoBtn').style.display = 'inline-block';
+        } else {
+            return res.json().then(function(data) {
+                throw new Error(data.error || 'Server error');
+            });
+        }
+    })
+    .catch(function(err) {
+        statusEl.className = 'form-status error';
+        // If form ID hasn't been set yet, give a helpful message
+        if (e.target.action.includes('YOUR_FORM_ID')) {
+            statusEl.textContent = '✗ Form not configured yet. See the HTML comments for setup instructions.';
+        } else {
+            statusEl.textContent = '✗ Failed to send. Please try again later.';
+        }
+        console.error('Form error:', err);
+    })
+    .finally(function() {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-paper-plane" style="margin-right:6px;"></i>Send Message';
+    });
+});
+
+function undoFormTransmission() {
+    if (submissionBackup) {
+        document.getElementById('nativeName').value  = submissionBackup.name;
+        document.getElementById('nativeEmail').value = submissionBackup.email;
+        document.getElementById('nativeMsg').value   = submissionBackup.message;
+
+        var statusEl = document.getElementById('formStatus');
+        statusEl.className = 'form-status error';
+        statusEl.textContent = '↩️ Message contents restored. Note: a copy may have already been delivered.';
+
+        submissionBackup = null;
+        document.getElementById('nativeUndoBtn').style.display = 'none';
+    }
+}
+
+function launchGame(url) {
+    if (!localStorage.getItem('username')) {
+        document.getElementById('loginPopup').classList.add('show');
+        return;
+    }
+    window.location.href = url;
+}
+
+function search() {
+    var input = document.querySelector('.search-box').value.toLowerCase();
+    var games = document.querySelectorAll('.game-card');
+    games.forEach(function(game) {
+        var name = game.getAttribute('data-name');
+        game.style.display = name.includes(input) ? 'block' : 'none';
+    });
+}
+
+function logout() {
+    localStorage.removeItem('username');
+    window.location.reload();
+}
+
+function renderNav() {
+    var username = localStorage.getItem('username');
+    var nav = document.getElementById('navButtons');
+
+    if (username) {
+        nav.innerHTML =
+            '<div class="user-menu" id="userMenu">' +
+                '<div class="user-chip" onclick="toggleDropdown()">' +
+                    '<span>' + username + '</span>' +
+                    '<span class="arrow">&#9660;</span>' +
+                '</div>' +
+                '<div class="user-dropdown" id="userDropdown">' +
+                    '<div class="dropdown-item logout" onclick="logout()">Logout</div>' +
+                '</div>' +
+            '</div>';
+    } else {
+        nav.innerHTML =
+            '<button class="btn" onclick="window.location.href=\'web2.html\'">LOGIN</button>' +
+            '<button class="btn" onclick="window.location.href=\'web3.html\'">SIGN UP</button>';
+    }
+}
+
+function toggleDropdown() {
+    var dd = document.getElementById('userDropdown');
+    dd.classList.toggle('open');
+}
+
+document.addEventListener('click', function(e) {
+    var menu = document.getElementById('userMenu');
+    if (menu && !menu.contains(e.target)) {
+        document.getElementById('userDropdown').classList.remove('open');
+    }
+});
+
+renderNav();
+</script>
+
+</body>
+</html>
